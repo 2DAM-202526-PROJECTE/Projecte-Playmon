@@ -1,32 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { llistaOriginalsApi } from '@/api/llistaOriginalsApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const LlistaOriginalsContext = createContext(null)
 
 export function LlistaOriginalsProvider({ children }) {
     const [llista, setLlista] = useState([])
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setLlista([]); setLoading(false); return }
         try {
             const data = await llistaOriginalsApi.getAll()
             setLlista(Array.isArray(data) ? data : [])
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
             setLlista([])
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const isInLlista = useCallback((videoId) => {
         if (!videoId) return false

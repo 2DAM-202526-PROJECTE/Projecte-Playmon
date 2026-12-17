@@ -61,21 +61,24 @@ const App = () => {
       <VisitesOriginalsProvider>
       <div className="app min-h-screen" style={{ background: 'linear-gradient(135deg, #0a0a0a 0%, #111111 40%, #0d0a00 70%, #1a0f00 100%)' }}>
         <Routes>
+          {/* Obertes a tothom, també sense compte */}
           <Route path="/"
-            element={<ProtectedRoute element={<HomeLayout />} />}
+            element={<HomeLayout />}
           />
           <Route path="/movie/:id"
-            element={<ProtectedRoute element={<MovieDetailPage />} />}
+            element={<MovieDetailPage />}
           />
           <Route path="/tv/:id"
-            element={<ProtectedRoute element={<TvDetailPage />} />}
+            element={<TvDetailPage />}
           />
           <Route path="/pelicules"
-            element={<ProtectedRoute element={<MoviesPage />} />}
+            element={<MoviesPage />}
           />
           <Route path="/series"
-            element={<ProtectedRoute element={<SeriesPage />} />}
+            element={<SeriesPage />}
           />
+
+          {/* Amb compte */}
           <Route path="/originals"
             element={<ProtectedRoute element={<OriginalsPage />} />}
           />
@@ -107,7 +110,7 @@ const App = () => {
             <Route path="notificacions" element={<AdminNotifications />} />
           </Route>
 
-          <Route path='/reproduccio/:id' element={<PantallaReproduccio />} />
+          <Route path='/reproduccio/:id' element={<ProtectedRoute element={<PantallaReproduccio />} />} />
           <Route path='/watch' element={<ProtectedRoute element={<PantallaReproduccio />} />} />
 
           <Route path="/play" element={<ProtectedRoute element={<PantallaReproduccio />} />}>

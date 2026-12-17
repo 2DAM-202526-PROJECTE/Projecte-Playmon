@@ -73,9 +73,9 @@ export default function ProfileDropdown({ mostrarMenu = true }) {
   };
 
   const tancarSessio = () => {
-    logout();
     setMenuObert(false);
     navigate("/");
+    logout();
   };
 
   const close = () => setMenuObert(false);

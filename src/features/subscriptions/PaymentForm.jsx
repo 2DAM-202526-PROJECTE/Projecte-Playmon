@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Select from "react-select";
+import { httpClient } from "@/api/httpClient";
 import { loadStripe } from "@stripe/stripe-js";
 import {
   Elements,
@@ -147,18 +148,14 @@ const PaymentFormInner = ({
 
     try {
       // 1. Demanem al nostre backend un clientSecret (PaymentIntent)
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/payment`, {
+      const { clientSecret } = await httpClient("/payment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: selectedPlan.price,
           currency: "eur",
           planId: selectedPlan.id
         })
       });
-
-      if (!response.ok) throw new Error("Error obtenint el client_secret del servidor");
-      const { clientSecret } = await response.json();
 
       // 2. Confirmem el pagament amb Stripe
       const result = await stripe.confirmCardPayment(clientSecret, {

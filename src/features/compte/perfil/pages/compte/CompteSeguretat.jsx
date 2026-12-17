@@ -95,8 +95,8 @@ export default function CompteSeguretat() {
         if (!window.confirm("Es tancaran TOTES les teves sessions, inclosa aquesta. Continuar?")) return;
         try {
             await revokeAllOtherSessions();
-            logout();
             navigate("/");
+            logout();
         } catch (e) {
             mostraToast({ tipus: "error", titol: "Error", missatge: e?.message || "Error tancant sessions.", duracio: 4000 });
         }

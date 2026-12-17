@@ -54,8 +54,8 @@ export default function SideBarCompte() {
   const navigate = useNavigate();
 
   const tancarSessio = () => {
-    logout();
     navigate("/");
+    logout();
   };
 
   return (
