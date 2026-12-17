@@ -1,32 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { historialApi } from '@/api/historialApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const HistorialContext = createContext(null)
 
 export function HistorialProvider({ children }) {
     const [historial, setHistorial] = useState([])
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setHistorial([]); setLoading(false); return }
         try {
             const data = await historialApi.getAll()
             setHistorial(Array.isArray(data) ? data : [])
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
             setHistorial([])
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const addToHistorial = useCallback(async (movie) => {
         if (!isLoggedIn()) return

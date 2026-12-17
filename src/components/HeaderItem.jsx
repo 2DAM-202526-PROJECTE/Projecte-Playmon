@@ -4,7 +4,7 @@ function HeaderItem({ name, Icon, onClick, isActive, isDetailPage }) {
     return (
         <div 
             onClick={onClick}
-            className={`flex items-center gap-2.5 px-4 py-1.5 md:py-2 cursor-pointer transition-all duration-300 select-none
+            className={`flex items-center gap-2.5 px-3 md:px-4 py-1.5 md:py-2 cursor-pointer transition-all duration-300 select-none
             ${isActive 
                 ? 'bg-gradient-to-r from-[#CC8400] to-[#b06d00] text-white rounded-md shadow-[0_4px_15px_rgba(204,132,0,0.4)] border border-[#ffaa22]/40 scale-105' 
                 : isDetailPage 

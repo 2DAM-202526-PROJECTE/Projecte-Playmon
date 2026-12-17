@@ -3,6 +3,16 @@ import { httpClient } from "./httpClient";
 const TOKEN_KEY = "authToken";
 const USER_KEY = "authUser";
 
+// Tota l'app (menú, favorits, rutes privades...) s'assabenta d'un canvi de sessió
+// amb este esdeveniment. Vegeu hooks/useSessio.js.
+const avisaCanvi = () => window.dispatchEvent(new Event("auth:user-updated"));
+
+function desaSessio(data) {
+    if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    if (data?.token) localStorage.setItem(TOKEN_KEY, data.token);
+    avisaCanvi();
+}
+
 export async function register(username, email, password) {
     return httpClient("/users", {
         method: "POST",
@@ -29,8 +39,7 @@ export async function login(usernameOrEmail, password) {
     // challenge perquè el component cridi loginWith2FA(temp_token, code).
     if (data?.requires_2fa) return data;
 
-    if (data?.token) localStorage.setItem(TOKEN_KEY, data.token);
-    if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    desaSessio(data);
 
     return data;
 }
@@ -40,14 +49,14 @@ export async function loginWith2FA(tempToken, code) {
         method: "POST",
         body: JSON.stringify({ temp_token: tempToken, code }),
     });
-    if (data?.token) localStorage.setItem(TOKEN_KEY, data.token);
-    if (data?.user) localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    desaSessio(data);
     return data;
 }
 
 export function logout() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    avisaCanvi();
 }
 
 export function getToken() {
@@ -68,7 +77,7 @@ export function updateCurrentUser(patch) {
     const current = getCurrentUser() || {};
     const next = { ...current, ...patch };
     localStorage.setItem(USER_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("auth:user-updated"));
+    avisaCanvi();
     return next;
 }
 

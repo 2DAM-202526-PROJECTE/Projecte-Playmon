@@ -1,32 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { seguirViendoApi } from '@/api/seguirViendoApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const SeguirViendoContext = createContext(null)
 
 export function SeguirViendoProvider({ children }) {
     const [history, setHistory] = useState([])
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setHistory([]); setLoading(false); return }
         try {
             const data = await seguirViendoApi.getAll()
             setHistory(Array.isArray(data) ? data : [])
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
             setHistory([])
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const saveProgress = useCallback(async (movie, progress, duration) => {
         const tmdbId = movie.id

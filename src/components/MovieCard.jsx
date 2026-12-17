@@ -5,6 +5,7 @@ import { HiFilm, HiTv, HiPlayCircle, HiPlus, HiCheck, HiStar } from 'react-icons
 import TrailerModal from '@/features/detail/components/TrailerModal.jsx'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useWatchlist } from '@/context/WatchlistContext'
+import { useSessio, useDemanaCompte } from '@/hooks/useSessio'
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/original"
 
@@ -21,6 +22,8 @@ function MovieCard({ movie, isContinueWatching = false, noPopup = false }) {
     const [showTrailer, setShowTrailer] = useState(false)
     const { isFav: isFavFn, toggleFav } = useFavorites()
     const { isInList, toggleWatchlist } = useWatchlist()
+    const sessio = useSessio()
+    const demanaCompte = useDemanaCompte()
     const isFav = isFavFn(movie?.id)
     const inList = isInList(movie?.id)
     const timeoutRef = useRef(null)
@@ -43,12 +46,15 @@ function MovieCard({ movie, isContinueWatching = false, noPopup = false }) {
         toggleWatchlist(movie)
     }
 
+    const fitxa = `/${isTv ? 'tv' : 'movie'}/${movie.id}`
+
     const handleClick = () => {
-        navigate(`/${isTv ? 'tv' : 'movie'}/${movie.id}`)
+        navigate(fitxa)
     }
 
     const handlePlay = (e) => {
         e.stopPropagation()
+        if (!sessio) { demanaCompte(fitxa); return }
         navigate('/watch', {
             state: {
                 id: movie.id,
@@ -160,6 +166,7 @@ function MovieCard({ movie, isContinueWatching = false, noPopup = false }) {
                             <HiFilm className="text-lg" />
                         </button>
                     )}
+                    {sessio && <>
                     <button onClick={handleToggleList} title={inList ? "Eliminar de la llista" : "Afegir a veure més tard"}
                             className={`flex items-center justify-center p-2 rounded-full text-white transition-colors border
                                        ${inList ? 'bg-[#CC8400] border-[#CC8400]' : 'bg-white/10 hover:bg-white/20 border-white/20'}`}>
@@ -170,6 +177,7 @@ function MovieCard({ movie, isContinueWatching = false, noPopup = false }) {
                                        ${isFav ? 'bg-[#CC8400] border-[#CC8400] text-black' : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'}`}>
                         <HiStar className="text-lg" />
                     </button>
+                    </>}
                 </div>
 
                 <div className="flex items-center gap-2 text-[10px] md:text-xs text-white/50 font-medium">

@@ -13,14 +13,17 @@ import HeaderItem from './HeaderItem'
 import SearchOverlay from '@/features/search/SearchOverlay'
 import ProfileDropdown from './ProfileDropdown';
 import NotificationBell from './NotificationBell';
+import MenuConvidat from './MenuConvidat';
+import { useSessio } from '@/hooks/useSessio';
 function Header() {
     const [toggle, setToggle] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
+    const sessio = useSessio()
     const isDetailPage = location.pathname.startsWith('/movie') || location.pathname.startsWith('/tv')
 
-    const menu = [
+    const totsElsMenus = [
         {
             name: "HOME",
             icon: HiHome,
@@ -34,7 +37,8 @@ function Header() {
         {
             name: "PLAYMON ORIGINALS",
             icon: HiStar,
-            path: "/originals"
+            path: "/originals",
+            ambCompte: true
         },
         {
             name: "PELICULES",
@@ -47,6 +51,7 @@ function Header() {
             path: "/series"
         }
     ]
+    const menu = totsElsMenus.filter(item => sessio || !item.ambCompte)
 
     const checkActive = (item) => {
         if (isSearchOpen) return !!item.action
@@ -56,7 +61,7 @@ function Header() {
     }
 
     return (
-        <div className={`h-[80px] w-full z-50 flex items-center justify-between px-6 transition-all duration-500
+        <div className={`h-[80px] w-full z-50 flex items-center justify-between px-3 md:px-6 transition-all duration-500
             ${isDetailPage && !isSearchOpen
                 ? 'absolute top-0 bg-gradient-to-b from-black/90 via-black/40 to-transparent'
                 : 'sticky top-0 bg-[#050505]/95 backdrop-blur-md border-b border-white/5 shadow-[0_10px_40px_rgba(0,0,0,0.6)]'
@@ -81,8 +86,8 @@ function Header() {
             </div>
 
             {/* Mobile Nav */}
-            <div className='flex md:hidden gap-4 items-center flex-1 justify-end mr-4'>
-                <div className='flex gap-4'>
+            <div className='flex md:hidden items-center flex-1 justify-end mr-2'>
+                <div className='flex gap-1'>
                     {menu.map((item, index) => index < 3 && (
                         <HeaderItem key={index} name={''} Icon={item.icon} isActive={checkActive(item)} isDetailPage={isDetailPage} onClick={() => {
                             if (item.action) item.action()
@@ -104,10 +109,16 @@ function Header() {
                 </div>
             </div>
 
-            {/* Notificacions + Perfil */}
+            {/* Amb sessió: notificacions i perfil. Convidats: entrar o registrar-se. */}
             <div className="flex items-center gap-2 justify-end">
-                <NotificationBell />
-                <ProfileDropdown />
+                {sessio ? (
+                    <>
+                        <NotificationBell />
+                        <ProfileDropdown />
+                    </>
+                ) : (
+                    <MenuConvidat />
+                )}
             </div>
 
             {/* Modal Superposada del Cercador Universal */}

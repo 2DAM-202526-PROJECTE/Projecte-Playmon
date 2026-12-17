@@ -1,11 +1,11 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { getToken, ensureCurrentUser } from '../api/authApi';
-
-const REDIRECT_KEY = 'redirectAfterLogin';
+import { ensureCurrentUser } from '../api/authApi';
+import { useSessio } from '@/hooks/useSessio';
+import { desaRetorn, retornDe } from '@/utils/retornLogin';
 
 export const ProtectedRoute = ({ element, requiredRole }) => {
-    const token = getToken();
+    const token = useSessio();
     const location = useLocation();
     const [isLoading, setIsLoading] = useState(true);
     const [hasValidAuth, setHasValidAuth] = useState(false);
@@ -37,6 +37,12 @@ export const ProtectedRoute = ({ element, requiredRole }) => {
         validateAuth();
     }, [token, location.pathname]);
 
+    // Sense sessió no cal esperar el servidor
+    if (!token) {
+        desaRetorn(retornDe(location));
+        return <Navigate to="/login" replace />;
+    }
+
     // Loading state
     if (isLoading) {
         return (
@@ -48,7 +54,7 @@ export const ProtectedRoute = ({ element, requiredRole }) => {
 
     // Not authenticated
     if (!hasValidAuth) {
-        sessionStorage.setItem(REDIRECT_KEY, location.pathname);
+        desaRetorn(retornDe(location));
         return <Navigate to="/login" replace />;
     }
 
@@ -61,10 +67,4 @@ export const ProtectedRoute = ({ element, requiredRole }) => {
     }
 
     return element;
-};
-
-export const getRedirectPath = () => {
-    const path = sessionStorage.getItem(REDIRECT_KEY);
-    sessionStorage.removeItem(REDIRECT_KEY);
-    return path || '/compte/inici';
 };

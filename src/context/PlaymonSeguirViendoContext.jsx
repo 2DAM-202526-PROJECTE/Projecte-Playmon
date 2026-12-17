@@ -1,32 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { playmonSeguirViendoApi } from '@/api/playmonSeguirViendoApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const PlaymonSeguirViendoContext = createContext(null)
 
 export function PlaymonSeguirViendoProvider({ children }) {
     const [seguirViendo, setSeguirViendo] = useState([])
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setSeguirViendo([]); setLoading(false); return }
         try {
             const data = await playmonSeguirViendoApi.getAll()
             setSeguirViendo(Array.isArray(data) ? data : [])
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
             setSeguirViendo([])
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const getProgress = useCallback((videoId) => {
         const item = seguirViendo.find(i => String(i.video_id) === String(videoId))

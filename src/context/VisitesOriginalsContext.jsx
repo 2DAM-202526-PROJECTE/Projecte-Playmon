@@ -1,31 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { visitesOriginalsApi } from '@/api/visitesOriginalsApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const VisitesOriginalsContext = createContext(null)
 
 export function VisitesOriginalsProvider({ children }) {
     const [counts, setCounts] = useState({})
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setCounts({}); setLoading(false); return }
         try {
             const data = await visitesOriginalsApi.getCounts()
             setCounts(data.counts ?? {})
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
+            setCounts({})
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const getViewCount = useCallback((videoId) => {
         return counts[String(videoId)] ?? 0

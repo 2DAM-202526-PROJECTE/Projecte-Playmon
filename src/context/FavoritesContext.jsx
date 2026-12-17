@@ -1,32 +1,29 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { favoritesApi } from '@/api/favoritesApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const FavoritesContext = createContext(null)
 
 export function FavoritesProvider({ children }) {
     const [favorites, setFavorites] = useState([])
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setFavorites([]); setLoading(false); return }
         try {
             const data = await favoritesApi.getAll()
             setFavorites(Array.isArray(data) ? data : [])
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
             setFavorites([])
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const isFav = useCallback((tmdbId) => {
         if (!tmdbId) return false;

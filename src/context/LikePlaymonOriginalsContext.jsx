@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { likePlaymonOriginalsApi } from '@/api/likePlaymonOriginalsApi'
 import { isLoggedIn } from '@/api/authApi'
+import { useSessio } from '@/hooks/useSessio'
 
 const LikePlaymonOriginalsContext = createContext(null)
 
@@ -8,26 +9,23 @@ export function LikePlaymonOriginalsProvider({ children }) {
     const [myLikes, setMyLikes] = useState(new Set())
     const [counts, setCounts] = useState({})
     const [loading, setLoading] = useState(true)
+    const sessio = useSessio()
 
     const load = useCallback(async () => {
-        if (!isLoggedIn()) { setLoading(false); return }
+        if (!isLoggedIn()) { setMyLikes(new Set()); setCounts({}); setLoading(false); return }
         try {
             const data = await likePlaymonOriginalsApi.getAll()
             setMyLikes(new Set(data.my_likes?.map(String) ?? []))
             setCounts(data.counts ?? {})
-        } catch (err) {
-            if (err?.status === 401) {
-                localStorage.removeItem('authToken')
-                localStorage.removeItem('authUser')
-                window.location.href = '/login'
-                return
-            }
+        } catch {
+            setMyLikes(new Set()); setCounts({})
         } finally {
             setLoading(false)
         }
     }, [])
 
-    useEffect(() => { load() }, [load])
+    // També quan algú entra o surt: cada sessió només veu les seues dades
+    useEffect(() => { setLoading(true); load() }, [load, sessio])
 
     const isLiked = useCallback((videoId) => {
         return myLikes.has(String(videoId))

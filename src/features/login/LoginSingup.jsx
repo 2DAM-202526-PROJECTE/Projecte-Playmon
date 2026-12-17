@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { TbLockPassword } from "react-icons/tb";
 import { MdAlternateEmail } from "react-icons/md";
 import { IoMdContact } from "react-icons/io";
 import { getToken, login, loginWith2FA, register } from "../../api/authApi";
-import { getRedirectPath } from "../../components/ProtectedRoute";
+import { agafaRetorn } from "@/utils/retornLogin";
 
 export const LoginSingup = () => {
-    const [action, setAction] = useState("Iniciar Sessió"); // o "Registrarse"
+    const location = useLocation();
+    const [action, setAction] = useState(location.state?.registre ? "Registrarse" : "Iniciar Sessió");
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -90,8 +91,7 @@ export const LoginSingup = () => {
             }
 
             setFeedback({ type: "success", text: "Sessió iniciada. Redirigint.." });
-            const redirectPath = getRedirectPath() || "/";
-            navigate(redirectPath);
+            navigate(agafaRetorn(), { replace: true });
         } catch (e) {
             setFeedback({ type: "error", text: e?.message || "Error fent login" });
         } finally {
@@ -109,8 +109,7 @@ export const LoginSingup = () => {
         try {
             await loginWith2FA(tempToken, twoFACode);
             setFeedback({ type: "success", text: "Sessió iniciada. Redirigint.." });
-            const redirectPath = getRedirectPath() || "/";
-            navigate(redirectPath);
+            navigate(agafaRetorn(), { replace: true });
         } catch (e) {
             setFeedback({ type: "error", text: e?.message || "Codi incorrecte" });
         } finally {
@@ -298,6 +297,14 @@ export const LoginSingup = () => {
                         {loading && action === "Registrarse" ? "Enviant..." : "Registrarse"}
                     </button>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={() => { agafaRetorn(); navigate("/"); }}
+                    className="mt-6 w-full text-center text-sm text-gray-400 hover:text-white transition-colors"
+                >
+                    Continuar sense compte
+                </button>
                 </>
                 )}
             </div>

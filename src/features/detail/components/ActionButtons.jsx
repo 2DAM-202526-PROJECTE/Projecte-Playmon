@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { HiPlus, HiCheck } from 'react-icons/hi'
 import { HiShare, HiPlayCircle, HiStar } from 'react-icons/hi2'
 import TrailerModal from './TrailerModal'
 import { useFavorites } from '@/context/FavoritesContext'
 import { useWatchlist } from '@/context/WatchlistContext'
+import { useSessio, useDemanaCompte } from '@/hooks/useSessio'
 
 const FAKE_VIDEOS = [
     'https://res.cloudinary.com/dm5tr3lwj/video/upload/v1772727103/playmon/playmon/arnau/03488cf4.mp4',
@@ -14,6 +15,9 @@ const FAKE_VIDEOS = [
 
 function ActionButtons({ movie, mediaType = 'movie' }) {
     const navigate = useNavigate()
+    const location = useLocation()
+    const sessio = useSessio()
+    const demanaCompte = useDemanaCompte()
     const [copied, setCopied] = useState(false)
     const { isFav: isFavFn, toggleFav } = useFavorites()
     const { isInList, toggleWatchlist } = useWatchlist()
@@ -25,6 +29,7 @@ function ActionButtons({ movie, mediaType = 'movie' }) {
         || movie?.videos?.results?.find(v => v.site === 'YouTube')?.key
 
     const handlePlay = () => {
+        if (!sessio) { demanaCompte(location.pathname); return }
         navigate('/watch', {
             state: {
                 id: movie.id,
@@ -109,6 +114,7 @@ function ActionButtons({ movie, mediaType = 'movie' }) {
 
                 <div className='w-px h-8 bg-white/15 mx-1' />
 
+                {sessio && <>
                 <button
                     onClick={handleToggleList}
                     className={`${iconBtnBase} ${inList ? iconBtnOn : iconBtnOff}`}
@@ -127,6 +133,7 @@ function ActionButtons({ movie, mediaType = 'movie' }) {
                 >
                     <HiStar className={`text-xl ${isFav ? 'text-black' : 'text-white'}`} />
                 </button>
+                </>}
 
                 <button onClick={handleShare} className={`${iconBtnBase} ${iconBtnOff}`} title='Compartir'>
                     <HiShare className='text-white text-lg' />
